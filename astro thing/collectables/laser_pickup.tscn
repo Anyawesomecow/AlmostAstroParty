@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://collectables/powerup.tscn" id="1_powerup"]
+[ext_resource type="Script" uid="uid://bvjfsdn1hggji" path="res://collectables/laser_pickup.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://bb0j8qqc7oiq6" path="res://collectables/textures/Lazer.png" id="3_laser"]
+
+
+[node name="LaserPickup" instance=ExtResource("1_powerup")]
+script = ExtResource("2_script")
+
+[node name="Visual" parent="." index="0"]
+scale = Vector2(1.5, 0.035)
+texture = ExtResource("3_laser")

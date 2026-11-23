@@ -1,0 +1,69 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://collectables/laser_swords_effect.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sword"]
+size = Vector2(48, 7)
+
+[node name="LaserSwords" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="LeftSword" type="Area2D" parent="."]
+position = Vector2(0, -15)
+collision_layer = 2
+collision_mask = 5
+monitoring = false
+monitorable = false
+
+[node name="Glow" type="Line2D" parent="LeftSword"]
+points = PackedVector2Array(0, 0, 48, 0)
+width = 8.0
+default_color = Color(1, 0.55, 0.12, 0.65)
+
+[node name="Blade" type="Line2D" parent="LeftSword"]
+points = PackedVector2Array(0, 0, 48, 0)
+width = 3.0
+default_color = Color(1, 0.94, 0.65, 1)
+
+[node name="Guard" type="Line2D" parent="LeftSword"]
+points = PackedVector2Array(-2, -4, -2, 4)
+width = 3.0
+default_color = Color(0.72, 0.72, 0.78, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftSword"]
+position = Vector2(24, 0)
+shape = SubResource("RectangleShape2D_sword")
+
+[node name="RightSword" type="Area2D" parent="."]
+position = Vector2(0, 15)
+collision_layer = 2
+collision_mask = 5
+monitoring = false
+monitorable = false
+
+[node name="Glow" type="Line2D" parent="RightSword"]
+points = PackedVector2Array(0, 0, 48, 0)
+width = 8.0
+default_color = Color(1, 0.55, 0.12, 0.65)
+
+[node name="Blade" type="Line2D" parent="RightSword"]
+points = PackedVector2Array(0, 0, 48, 0)
+width = 3.0
+default_color = Color(1, 0.94, 0.65, 1)
+
+[node name="Guard" type="Line2D" parent="RightSword"]
+points = PackedVector2Array(-2, -4, -2, 4)
+width = 3.0
+default_color = Color(0.72, 0.72, 0.78, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightSword"]
+position = Vector2(24, 0)
+shape = SubResource("RectangleShape2D_sword")
+
+[node name="BoostDuration" type="Timer" parent="."]
+wait_time = 0.4
+one_shot = true
+
+[connection signal="timeout" from="BoostDuration" to="." method="_on_boost_duration_timeout"]
+[connection signal="body_shape_entered" from="LeftSword" to="." method="_on_left_sword_body_shape_entered"]
+[connection signal="body_shape_entered" from="RightSword" to="." method="_on_right_sword_body_shape_entered"]

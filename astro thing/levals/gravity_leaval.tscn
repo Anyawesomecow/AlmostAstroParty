@@ -1,16 +1,26 @@
-[gd_scene load_steps=3 format=3 uid="uid://smelf7qqd1ad"]
+[gd_scene load_steps=6 format=3 uid="uid://smelf7qqd1ad"]
 
 [ext_resource type="PackedScene" uid="uid://bx0812o0vjn0j" path="res://colidablals/wall 1.tscn" id="1_3dblu"]
+[ext_resource type="Script" uid="uid://pfji83yh0hrk" path="res://levals/leval.gd" id="2_leval"]
+[ext_resource type="PackedScene" path="res://collectables/laser_pickup.tscn" id="3_laser_pickup"]
+[ext_resource type="PackedScene" path="res://collectables/laser_swords_pickup.tscn" id="4_laser_swords"]
 
 [sub_resource type="Environment" id="Environment_leeup"]
 
 [node name="GravityLeaval" type="Node2D"]
+script = ExtResource("2_leval")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 
 [node name="shipholder" type="Node2D" parent="."]
 
 [node name="bullet_holder" type="Node2D" parent="."]
+
+[node name="LaserPickup" parent="." instance=ExtResource("3_laser_pickup")]
+position = Vector2(0, 0)
+
+[node name="LaserSwordsPickup" parent="." instance=ExtResource("4_laser_swords")]
+position = Vector2(0, 80)
 
 [node name="Wall1" parent="." instance=ExtResource("1_3dblu")]
 position = Vector2(223, -307)

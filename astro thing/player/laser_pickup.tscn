@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://bcc12igccct5u"]
+
+[ext_resource type="Script" path="res://player/laser_pickup.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://bb0j8qqc7oiq6" path="res://collectables/textures/Lazer.png" id="3_laser"]
+
+[node name="LaserPickup" unique_id=1911508092]
+script = ExtResource("2_script")
+
+[node name="Visual" parent="." index="0" unique_id=180946278]
+scale = Vector2(1.5, 0.035)
+texture = ExtResource("3_laser")

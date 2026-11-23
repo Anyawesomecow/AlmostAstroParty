@@ -16,8 +16,6 @@ func _ready():
 	server_rotation += turnConstant * turnDirection
 	if multiplayer.is_server():
 		$"../amorecharge".start()
-	if get_multiplayer_authority() != multiplayer.get_unique_id():
-		set_process(false)
 
 func _process(delta):
 	pass
@@ -35,27 +33,29 @@ func boostVisuals(): # change particals when boosting
 
 @rpc("call_local")
 func shoot():
-	if player.amo > 0 and player.is_noodle == false and multiplayer.is_server() and multiplayer.get_remote_sender_id() == player.player_id and !player.dead:
-		var bullet_ready = player.bullet.instantiate()
-		bullet_ready.position = player.position + Vector2(cos(player.rotation) * 20, sin(player.rotation) * 20)
-		bullet_ready.rotation = player.rotation
-		bullet_ready.id = player.player_id
-		var bullet_holder = player.get_parent().get_parent().get_node("bullet_holder")
-		bullet_holder.add_child(bullet_ready, true)
+	if !multiplayer.is_server() || multiplayer.get_remote_sender_id() != player.player_id:
+		return
+	if player.is_noodle || player.dead:
+		return
+
+	if !player.armed_powerup_scene_path.is_empty():
+		player.use_powerup()
 		player.shootSound.play()
-		$"../amorecharge".start()
-		player.amo -= 1
+		return
 
-@rpc("call_local")
-func noodle_visuals():
-	player.colors[player.color][1].hide()
-	player.colors[player.color][0].hide()
-	player.colors[player.color][2].show()
+	if player.amo <= 0:
+		return
 
-@rpc("call_local")
-func denoodle_visuals():
-	player.colors[player.color][0].show()
-	player.colors[player.color][2].hide()
+	var bullet_ready = player.bullet.instantiate()
+	bullet_ready.id = player.player_id
+	var bullet_holder = player.get_parent().get_parent().get_node("bullet_holder")
+	var spawn_position = player.global_position + Vector2.RIGHT.rotated(player.global_rotation) * 20.0
+	bullet_ready.position = bullet_holder.to_local(spawn_position)
+	bullet_ready.rotation = player.global_rotation - bullet_holder.global_rotation
+	bullet_holder.add_child(bullet_ready, true)
+	player.shootSound.play()
+	$"../amorecharge".start()
+	player.amo -= 1
 
 @rpc("call_local")
 func dash_visuals():
@@ -68,19 +68,6 @@ func undash_visuals():
 	player.colors[player.color][1].hide()
 	player.colors[player.color][0].show()
 
-
-@rpc("call_local")
-func shipcolor():
-	if multiplayer.get_unique_id() == player.player_id:
-		for i in player.colors[player.color]:
-			i.show()
-
-@rpc("call_local")
-func hide_extranuis_ships():
-	for color_id in player.colors:
-		var i = player.colors[color_id]
-		for j in i:
-			j.hide()
 
 @rpc("call_local")
 func boost_particals():
@@ -97,6 +84,11 @@ func dash(): #dash
 
 
 func _physics_process(delta):
+	if get_multiplayer_authority() != multiplayer.get_unique_id():
+		return
+	if player.dead:
+		return
+
 	if Input.is_action_just_pressed("shoot"):
 		shoot.rpc_id(1)
 	

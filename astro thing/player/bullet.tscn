@@ -36,3 +36,4 @@ shape = SubResource("CircleShape2D_8ucrl")
 replication_config = SubResource("SceneReplicationConfig_gclye")
 
 [connection signal="area_entered" from="Area2D" to="." method="_on_area_2d_area_entered"]
+[connection signal="body_shape_entered" from="Area2D" to="." method="_on_area_2d_body_shape_entered"]

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://bp6wxnb1opl4o"]
+
+[ext_resource type="Script" path="res://player/powerup.gd" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
+radius = 16.0
+
+[node name="Powerup" type="Area2D" unique_id=1921940298]
+collision_layer = 0
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="Visual" type="Sprite2D" parent="." unique_id=180946278]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1856462773]
+shape = SubResource("CircleShape2D_pickup")

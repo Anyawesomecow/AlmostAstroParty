@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://jcxl4vnlkov1"]
+
+[ext_resource type="Script" uid="uid://y238lsi64ts3" path="res://player/laser_beam.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bb0j8qqc7oiq6" path="res://collectables/textures/Lazer.png" id="2_laser"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_laser"]
+size = Vector2(800, 12)
+
+[node name="LaserBeam" type="Node2D" unique_id=1192180217]
+visible = false
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1121866557]
+position = Vector2(400, 0)
+rotation = -1.5708
+texture = ExtResource("2_laser")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=2080665369]
+position = Vector2(400, 0)
+collision_layer = 2
+collision_mask = 5
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1651250790]
+shape = SubResource("RectangleShape2D_laser")
+
+[node name="Duration" type="Timer" parent="." unique_id=1798768742]
+wait_time = 0.5
+one_shot = true
+
+[connection signal="body_shape_entered" from="Area2D" to="." method="_on_area_2d_body_shape_entered"]
+[connection signal="timeout" from="Duration" to="." method="deactivate"]

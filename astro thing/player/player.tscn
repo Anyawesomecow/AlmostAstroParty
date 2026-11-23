@@ -1,4 +1,4 @@
-[gd_scene load_steps=45 format=3 uid="uid://dxsa1l6upmplg"]
+[gd_scene format=3 uid="uid://dxsa1l6upmplg"]
 
 [ext_resource type="Script" uid="uid://dncpqiii3owrp" path="res://player/player.gd" id="1_cqx27"]
 [ext_resource type="Script" uid="uid://c2muvbhohhamp" path="res://player/player_input.gd" id="2_7p6yb"]
@@ -10,8 +10,18 @@
 [ext_resource type="Material" uid="uid://c8ow7xj7cfdcc" path="res://particle_shader.tres" id="7_ebec5"]
 [ext_resource type="Texture2D" uid="uid://y2s3wnwhuhns" path="res://player/textures/green_ship_blue_animated.png" id="8_3f1rm"]
 [ext_resource type="Texture2D" uid="uid://d0pdt8ol7ukv2" path="res://player/textures/Green_Noodle.png" id="9_vcm3j"]
+[ext_resource type="Texture2D" uid="uid://bt0j32jrjb2rn" path="res://player/textures/red_ship_animated.png" id="10_redship"]
+[ext_resource type="Texture2D" uid="uid://btsy66ml64kxj" path="res://player/textures/Red_Ship_Blue_Animated.png" id="11_redshipblue"]
 [ext_resource type="Texture2D" uid="uid://chnykpqt4i7ms" path="res://player/textures/Red_Noodle.png" id="12_qix2r"]
+[ext_resource type="Texture2D" uid="uid://bcu3k7mo5l1m8" path="res://player/textures/Blue_Ship_Animated.png" id="13_blueship"]
+[ext_resource type="Texture2D" uid="uid://c0g0gnt0c6qsj" path="res://player/textures/Blue_Ship_Blue_Animated.png" id="14_blueshipblue"]
 [ext_resource type="Texture2D" uid="uid://bsrs8pyakmqcs" path="res://player/textures/Blue_Noodle.png" id="15_tdsix"]
+[ext_resource type="PackedScene" uid="uid://jcxl4vnlkov1" path="res://player/laser_beam.tscn" id="16_laser"]
+[ext_resource type="PackedScene" path="res://collectables/laser_swords.tscn" id="17_swords"]
+[ext_resource type="Texture2D" uid="uid://dsboqdskfj31p" path="res://player/Purple_Noodle_Death_animation.png" id="18_death_purple"]
+[ext_resource type="Texture2D" uid="uid://dudnrhdc056ae" path="res://player/Green_Noodle_Death_animation.png" id="19_death_green"]
+[ext_resource type="Texture2D" uid="uid://xh0p2ht8hmdn" path="res://player/Red_Noodle_Death_animation.png" id="20_death_red"]
+[ext_resource type="Texture2D" uid="uid://c0klssxyl1voq" path="res://player/Blue_Noodle_Death_animation.png" id="21_death_blue"]
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_vulvy"]
 properties/0/path = NodePath(".:player_id")
@@ -56,6 +66,9 @@ properties/12/replication_mode = 1
 properties/13/path = NodePath(".:score")
 properties/13/spawn = true
 properties/13/replication_mode = 1
+properties/14/path = NodePath(".:dead")
+properties/14/spawn = true
+properties/14/replication_mode = 1
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_qopl4"]
 properties/0/path = NodePath("PlayerInput:server_rotation")
@@ -67,30 +80,6 @@ properties/1/replication_mode = 1
 properties/2/path = NodePath(".:rotation")
 properties/2/spawn = true
 properties/2/replication_mode = 1
-properties/3/path = NodePath("Purp/ship_red:animation")
-properties/3/spawn = true
-properties/3/replication_mode = 1
-properties/4/path = NodePath("Purp/ship_red:visible")
-properties/4/spawn = true
-properties/4/replication_mode = 1
-properties/5/path = NodePath("Purp/ship_blue:animation")
-properties/5/spawn = true
-properties/5/replication_mode = 1
-properties/6/path = NodePath("Purp/ship_blue:visible")
-properties/6/spawn = true
-properties/6/replication_mode = 1
-properties/7/path = NodePath("Purp/noodle:visible")
-properties/7/spawn = true
-properties/7/replication_mode = 1
-properties/8/path = NodePath("Green/ship_red:visible")
-properties/8/spawn = true
-properties/8/replication_mode = 1
-properties/9/path = NodePath("Green/ship_blue:visible")
-properties/9/spawn = true
-properties/9/replication_mode = 1
-properties/10/path = NodePath("Green/noodle:visible")
-properties/10/spawn = true
-properties/10/replication_mode = 1
 
 [sub_resource type="Curve" id="Curve_bb2o5"]
 _limits = [-200.0, 200.0, 0.0, 1.0]
@@ -122,7 +111,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1xehp")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
@@ -144,7 +133,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_opmjt")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
@@ -166,7 +155,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_b5gys")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
@@ -188,7 +177,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_wvg05")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
@@ -199,9 +188,11 @@ animations = [{
 gradient = SubResource("Gradient_g1hmv")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f1dlt"]
+atlas = ExtResource("10_redship")
 region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3hkpm"]
+atlas = ExtResource("10_redship")
 region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_d3k7h"]
@@ -213,15 +204,17 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_3hkpm")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1xldx"]
+atlas = ExtResource("11_redshipblue")
 region = Rect2(0, 0, 32, 36)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8m5tq"]
+atlas = ExtResource("11_redshipblue")
 region = Rect2(32, 0, 32, 36)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_wi1x0"]
@@ -233,15 +226,17 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_8m5tq")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_evwlx"]
+atlas = ExtResource("13_blueship")
 region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xuq4a"]
+atlas = ExtResource("13_blueship")
 region = Rect2(32, 0, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ufkj5"]
@@ -253,15 +248,17 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_xuq4a")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xkb70"]
+atlas = ExtResource("14_blueshipblue")
 region = Rect2(0, 0, 32, 36)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_73die"]
+atlas = ExtResource("14_blueshipblue")
 region = Rect2(32, 0, 32, 36)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ssdeu"]
@@ -273,25 +270,169 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_73die")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
 
-[node name="Player" type="CharacterBody2D"]
+[sub_resource type="AtlasTexture" id="Death_purple_0"]
+atlas = ExtResource("18_death_purple")
+region = Rect2(0, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_purple_1"]
+atlas = ExtResource("18_death_purple")
+region = Rect2(36, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_purple_2"]
+atlas = ExtResource("18_death_purple")
+region = Rect2(72, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_purple_3"]
+atlas = ExtResource("18_death_purple")
+region = Rect2(108, 0, 36, 36)
+
+[sub_resource type="SpriteFrames" id="DeathFrames_purple"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Death_purple_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_purple_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_purple_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_purple_3")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}]
+
+[sub_resource type="AtlasTexture" id="Death_green_0"]
+atlas = ExtResource("19_death_green")
+region = Rect2(0, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_green_1"]
+atlas = ExtResource("19_death_green")
+region = Rect2(36, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_green_2"]
+atlas = ExtResource("19_death_green")
+region = Rect2(72, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_green_3"]
+atlas = ExtResource("19_death_green")
+region = Rect2(108, 0, 36, 36)
+
+[sub_resource type="SpriteFrames" id="DeathFrames_green"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Death_green_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_green_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_green_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_green_3")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}]
+
+[sub_resource type="AtlasTexture" id="Death_red_0"]
+atlas = ExtResource("20_death_red")
+region = Rect2(0, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_red_1"]
+atlas = ExtResource("20_death_red")
+region = Rect2(36, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_red_2"]
+atlas = ExtResource("20_death_red")
+region = Rect2(72, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_red_3"]
+atlas = ExtResource("20_death_red")
+region = Rect2(108, 0, 36, 36)
+
+[sub_resource type="SpriteFrames" id="DeathFrames_red"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Death_red_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_red_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_red_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_red_3")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}]
+
+[sub_resource type="AtlasTexture" id="Death_blue_0"]
+atlas = ExtResource("21_death_blue")
+region = Rect2(0, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_blue_1"]
+atlas = ExtResource("21_death_blue")
+region = Rect2(36, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_blue_2"]
+atlas = ExtResource("21_death_blue")
+region = Rect2(72, 0, 36, 36)
+
+[sub_resource type="AtlasTexture" id="Death_blue_3"]
+atlas = ExtResource("21_death_blue")
+region = Rect2(108, 0, 36, 36)
+
+[sub_resource type="SpriteFrames" id="DeathFrames_blue"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Death_blue_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_blue_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_blue_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death_blue_3")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}]
+
+[node name="Player" type="CharacterBody2D" unique_id=1088409890]
 script = ExtResource("1_cqx27")
 
-[node name="otherstuff" type="MultiplayerSynchronizer" parent="."]
+[node name="otherstuff" type="MultiplayerSynchronizer" parent="." unique_id=1305824524]
 replication_config = SubResource("SceneReplicationConfig_vulvy")
 
-[node name="PlayerInput" type="MultiplayerSynchronizer" parent="."]
+[node name="PlayerInput" type="MultiplayerSynchronizer" parent="." unique_id=1739190962]
 unique_name_in_owner = true
 replication_config = SubResource("SceneReplicationConfig_qopl4")
 script = ExtResource("2_7p6yb")
 
-[node name="particals_ship" type="Node2D" parent="."]
+[node name="particals_ship" type="Node2D" parent="." unique_id=643782876]
 
-[node name="CPUParticles2D" type="CPUParticles2D" parent="particals_ship"]
+[node name="CPUParticles2D" type="CPUParticles2D" parent="particals_ship" unique_id=2059802283]
 position = Vector2(-12, 5)
 amount = 20
 emission_shape = 3
@@ -308,7 +449,7 @@ scale_amount_max = 3.0
 color = Color(1, 0.117647, 0, 1)
 color_ramp = SubResource("Gradient_cwlqt")
 
-[node name="CPUParticles2D2" type="CPUParticles2D" parent="particals_ship"]
+[node name="CPUParticles2D2" type="CPUParticles2D" parent="particals_ship" unique_id=1182096323]
 position = Vector2(-12, -5)
 amount = 20
 emission_shape = 3
@@ -325,7 +466,7 @@ scale_amount_max = 3.0
 color = Color(1, 0.117647, 0, 1)
 color_ramp = SubResource("Gradient_cwlqt")
 
-[node name="CPUParticles2D3" type="CPUParticles2D" parent="particals_ship"]
+[node name="CPUParticles2D3" type="CPUParticles2D" parent="particals_ship" unique_id=501140357]
 position = Vector2(-12, 5)
 amount = 20
 explosiveness = 0.18
@@ -343,7 +484,7 @@ scale_amount_max = 3.0
 color = Color(0.339469, 0.599343, 0.979748, 1)
 color_ramp = SubResource("Gradient_cwlqt")
 
-[node name="CPUParticles2D4" type="CPUParticles2D" parent="particals_ship"]
+[node name="CPUParticles2D4" type="CPUParticles2D" parent="particals_ship" unique_id=831411205]
 position = Vector2(-12, -5)
 amount = 20
 explosiveness = 0.35
@@ -361,133 +502,169 @@ scale_amount_max = 3.0
 color = Color(0.328062, 0.626183, 0.879627, 1)
 color_ramp = SubResource("Gradient_cwlqt")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=470928372]
 shape = SubResource("CircleShape2D_s6o2x")
 
-[node name="dashTimer" type="Timer" parent="."]
+[node name="dashTimer" type="Timer" parent="." unique_id=1575147473]
 wait_time = 0.5
 one_shot = true
 
-[node name="dashCooldown" type="Timer" parent="."]
+[node name="dashCooldown" type="Timer" parent="." unique_id=1736450864]
 wait_time = 0.577
 one_shot = true
 
-[node name="amorecharge" type="Timer" parent="."]
+[node name="amorecharge" type="Timer" parent="." unique_id=2091690898]
 wait_time = 2.0
 
-[node name="denoodling" type="Timer" parent="."]
+[node name="denoodling" type="Timer" parent="." unique_id=1523174363]
 wait_time = 10.0
 one_shot = true
 
-[node name="Area2D" type="Area2D" parent="."]
+[node name="Area2D" type="Area2D" parent="." unique_id=263514567]
 collision_layer = 4
-collision_mask = 2
+collision_mask = 3
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1838920563]
 shape = SubResource("CircleShape2D_q8b01")
 
-[node name="shootSound" type="AudioStreamPlayer2D" parent="."]
+[node name="LaserBeam" parent="." unique_id=328047992 instance=ExtResource("16_laser")]
+
+[node name="LaserSwords" parent="." unique_id=1037211424 instance=ExtResource("17_swords")]
+
+[node name="shootSound" type="AudioStreamPlayer2D" parent="." unique_id=627741414]
 stream = ExtResource("5_t4ea3")
 bus = &"sfx"
 
-[node name="deathSound" type="AudioStreamPlayer2D" parent="."]
+[node name="deathSound" type="AudioStreamPlayer2D" parent="." unique_id=1204564581]
 stream = ExtResource("5_t4ea3")
 
-[node name="Purp" type="Node2D" parent="."]
+[node name="Purp" type="Node2D" parent="." unique_id=1492892181]
 
-[node name="ship_red" type="AnimatedSprite2D" parent="Purp"]
+[node name="ship_red" type="AnimatedSprite2D" parent="Purp" unique_id=583211265]
 position = Vector2(1, 0)
 rotation = 1.5708
 sprite_frames = SubResource("SpriteFrames_b81gg")
 
-[node name="ship_blue" type="AnimatedSprite2D" parent="Purp"]
+[node name="ship_blue" type="AnimatedSprite2D" parent="Purp" unique_id=279220507]
 position = Vector2(-1, 0)
 rotation = 1.57082
 sprite_frames = SubResource("SpriteFrames_hogwg")
 
-[node name="noodle" type="Sprite2D" parent="Purp"]
+[node name="noodle" type="Sprite2D" parent="Purp" unique_id=1654846109]
 position = Vector2(-1.43051e-06, 9.53674e-07)
 rotation = 1.5708
 scale = Vector2(0.859557, 0.859557)
 texture = ExtResource("6_kfcrk")
 
-[node name="noodle_particals" type="Node2D" parent="Purp"]
+[node name="noodle_particals" type="Node2D" parent="Purp" unique_id=799034615]
 
-[node name="GPUParticles2D" type="GPUParticles2D" parent="Purp/noodle_particals"]
+[node name="GPUParticles2D" type="GPUParticles2D" parent="Purp/noodle_particals" unique_id=912956252]
+lifetime = 2000.0
 process_material = ExtResource("7_ebec5")
 
-[node name="Green" type="Node2D" parent="."]
+[node name="Green" type="Node2D" parent="." unique_id=265871373]
 
-[node name="ship_red" type="AnimatedSprite2D" parent="Green"]
+[node name="ship_red" type="AnimatedSprite2D" parent="Green" unique_id=523616533]
 position = Vector2(1, 0)
 rotation = 1.57309
 sprite_frames = SubResource("SpriteFrames_bxdo3")
 
-[node name="ship_blue" type="AnimatedSprite2D" parent="Green"]
+[node name="ship_blue" type="AnimatedSprite2D" parent="Green" unique_id=2069222661]
 position = Vector2(-1, 0)
 rotation = 1.57082
 sprite_frames = SubResource("SpriteFrames_fp2qx")
 frame_progress = 0.234719
 
-[node name="noodle" type="Sprite2D" parent="Green"]
+[node name="noodle" type="Sprite2D" parent="Green" unique_id=1583425161]
 position = Vector2(-1.43051e-06, 9.53674e-07)
 rotation = 1.5708
 scale = Vector2(0.859557, 0.859557)
 texture = ExtResource("9_vcm3j")
 
-[node name="noodle_particals" type="Node2D" parent="Green"]
+[node name="noodle_particals" type="Node2D" parent="Green" unique_id=433819215]
 
-[node name="GPUParticles2D" type="GPUParticles2D" parent="Green/noodle_particals"]
+[node name="GPUParticles2D" type="GPUParticles2D" parent="Green/noodle_particals" unique_id=1237861547]
 texture = SubResource("GradientTexture1D_0eolc")
+lifetime = 2000.0
 process_material = ExtResource("7_ebec5")
 
-[node name="Red" type="Node2D" parent="."]
+[node name="Red" type="Node2D" parent="." unique_id=1606743608]
 
-[node name="ship_red" type="AnimatedSprite2D" parent="Red"]
+[node name="ship_red" type="AnimatedSprite2D" parent="Red" unique_id=78965517]
 position = Vector2(1, 0)
 rotation = 1.57309
 sprite_frames = SubResource("SpriteFrames_d3k7h")
 
-[node name="ship_blue" type="AnimatedSprite2D" parent="Red"]
+[node name="ship_blue" type="AnimatedSprite2D" parent="Red" unique_id=1455660238]
 position = Vector2(-1, 0)
 rotation = 1.57082
 sprite_frames = SubResource("SpriteFrames_wi1x0")
 
-[node name="noodle" type="Sprite2D" parent="Red"]
+[node name="noodle" type="Sprite2D" parent="Red" unique_id=1221728444]
 position = Vector2(-1.43051e-06, 9.53674e-07)
 rotation = 1.5708
 scale = Vector2(0.859557, 0.859557)
 texture = ExtResource("12_qix2r")
 
-[node name="noodle_particals" type="Node2D" parent="Red"]
+[node name="noodle_particals" type="Node2D" parent="Red" unique_id=1761129781]
 
-[node name="GPUParticles2D" type="GPUParticles2D" parent="Red/noodle_particals"]
+[node name="GPUParticles2D" type="GPUParticles2D" parent="Red/noodle_particals" unique_id=665907009]
+lifetime = 2000.0
 process_material = ExtResource("7_ebec5")
 
-[node name="Blue" type="Node2D" parent="."]
+[node name="Blue" type="Node2D" parent="." unique_id=858709328]
 
-[node name="ship_red" type="AnimatedSprite2D" parent="Blue"]
+[node name="ship_red" type="AnimatedSprite2D" parent="Blue" unique_id=800357746]
 position = Vector2(1, 0)
 rotation = 1.5708
 sprite_frames = SubResource("SpriteFrames_ufkj5")
 
-[node name="ship_blue" type="AnimatedSprite2D" parent="Blue"]
+[node name="ship_blue" type="AnimatedSprite2D" parent="Blue" unique_id=1376970752]
 position = Vector2(-1, 0)
 rotation = 1.57082
 sprite_frames = SubResource("SpriteFrames_ssdeu")
 
-[node name="noodle" type="Sprite2D" parent="Blue"]
+[node name="noodle" type="Sprite2D" parent="Blue" unique_id=658480468]
 position = Vector2(-1.43051e-06, 9.53674e-07)
 rotation = 1.5708
 scale = Vector2(0.859557, 0.859557)
 texture = ExtResource("15_tdsix")
 
-[node name="noodle_particals" type="Node2D" parent="Blue"]
+[node name="noodle_particals" type="Node2D" parent="Blue" unique_id=1943535223]
 
-[node name="GPUParticles2D" type="GPUParticles2D" parent="Blue/noodle_particals"]
+[node name="GPUParticles2D" type="GPUParticles2D" parent="Blue/noodle_particals" unique_id=1877298986]
+lifetime = 2000.0
+fract_delta = false
 process_material = ExtResource("7_ebec5")
+
+[node name="DeathAnimations" type="Node2D" parent="." unique_id=933050299]
+
+[node name="Purple" type="AnimatedSprite2D" parent="DeathAnimations" unique_id=1182922159]
+visible = false
+rotation = 1.5708
+sprite_frames = SubResource("DeathFrames_purple")
+animation = &"death"
+
+[node name="Green" type="AnimatedSprite2D" parent="DeathAnimations" unique_id=1054261363]
+visible = false
+rotation = 1.5708
+sprite_frames = SubResource("DeathFrames_green")
+animation = &"death"
+
+[node name="Red" type="AnimatedSprite2D" parent="DeathAnimations" unique_id=948329060]
+visible = false
+rotation = 1.5708
+sprite_frames = SubResource("DeathFrames_red")
+animation = &"death"
+
+[node name="Blue" type="AnimatedSprite2D" parent="DeathAnimations" unique_id=377356922]
+visible = false
+rotation = 1.5708
+sprite_frames = SubResource("DeathFrames_blue")
+animation = &"death"
 
 [connection signal="timeout" from="dashCooldown" to="." method="_on_dash_cooldown_timeout"]
 [connection signal="timeout" from="amorecharge" to="PlayerInput" method="_on_amorecharge_timeout"]
 [connection signal="timeout" from="denoodling" to="." method="_on_denoodling_timeout"]
 [connection signal="area_entered" from="Area2D" to="." method="_on_area_2d_area_entered"]
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]
