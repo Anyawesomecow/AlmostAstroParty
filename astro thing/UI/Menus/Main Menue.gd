@@ -4,6 +4,7 @@ extends Control
 @onready var joinButton = $VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/Join
 @onready var settingsButton = $VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/settings
 @onready var hostButton = $VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/host
+@onready var connectionStatus = $VBoxContainer/PanelContainer/MarginContainer/VBoxContainer/connection_status
 
 const CHARACTER_SELECT_SCENE = "res://UI/Menus/charecterSelection.tscn"
 const CONFIG_PATH = "user://user.cfg"
@@ -11,6 +12,7 @@ const CONFIG_PATH = "user://user.cfg"
 var config = ConfigFile.new()
 
 func _ready(): # Called when the node enters the scene tree for the first time. lets you use tab and enter in menue
+	Lobby.connection_error.connect(_on_connection_error)
 	if Events.username == null:
 		$"name window".show()
 		$VBoxContainer.hide()
@@ -43,11 +45,15 @@ func _on_join_pressed():
 	Lobby.join_game(ip.text)
 	# $VBoxContainer.hide()
 
+func _on_connection_error(message: String):
+	connectionStatus.text = message
+
 func _on_settings_pressed():
 	$OptionsMenu.show()
 
 func _on_host_pressed():
-	Lobby.create_game()
+	if Lobby.create_game() != OK:
+		return
 	get_tree().change_scene_to_file(CHARACTER_SELECT_SCENE)
 	# $VBoxContainer.hide()
 

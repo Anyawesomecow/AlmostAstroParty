@@ -23,7 +23,6 @@ config/icon="res://icon.svg"
 
 Events="*res://events.gd"
 Lobby="*res://lobby.gd"
-Multyplayer="*res://multyplayer.gd"
 _mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [compression]

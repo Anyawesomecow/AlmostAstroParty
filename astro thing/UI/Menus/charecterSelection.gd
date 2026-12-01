@@ -25,6 +25,18 @@ extends Control
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	$MarginContainer/PanelContainer/VBoxContainer/start.hide()
+	var lan_address = $MarginContainer/PanelContainer/VBoxContainer/lan_address
+	if multiplayer.is_server():
+		var addresses = Lobby.get_lan_addresses()
+		if addresses.is_empty():
+			lan_address.text = "No LAN IPv4 address found."
+		else:
+			lan_address.text = "Join from another device using one of these IPs:\n{addresses}\nAllow UDP port {port} through the host firewall.".format({
+				"addresses": ", ".join(addresses),
+				"port": Lobby.PORT
+			})
+	else:
+		lan_address.hide()
 	Lobby.player_color_assigned.connect(_on_player_color_assigned)
 	Lobby.request_update_client.rpc()
 	if multiplayer.is_server():
