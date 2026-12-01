@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7vkrjr1sue0u"
-path="res://.godot/imported/astro_wall_tiles.png-0772ea8eb2e7fc9172ce03e7c7341fab.ctex"
+path="res://.godot/imported/Astro_wall_tiles.png-bf9084b343aa7edfc19ea5b35514b044.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://colidablals/textures/astro_wall_tiles.png"
-dest_files=["res://.godot/imported/astro_wall_tiles.png-0772ea8eb2e7fc9172ce03e7c7341fab.ctex"]
+source_file="res://colidablals/textures/Astro_wall_tiles.png"
+dest_files=["res://.godot/imported/Astro_wall_tiles.png-bf9084b343aa7edfc19ea5b35514b044.ctex"]
 
 [params]
 

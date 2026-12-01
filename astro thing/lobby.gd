@@ -4,6 +4,7 @@ extends Node
 const PORT = 27015
 const MAX_CONNECTIONS = 8
 const MAIN_MENU_SCENE = "res://UI/Menus/Main Menue.tscn"
+const CHARACTER_SELECT_SCENE = "res://UI/Menus/charecterSelection.tscn"
 const PLAYER_SCENE = preload("res://player/player.tscn")
 const SPAWN_SEARCH_STEP = 16.0
 const SPAWN_SEARCH_MAX_RADIUS = 256.0
@@ -20,6 +21,7 @@ var clients = {
 var scene_loaded_peers = {}
 var players_spawned_for_scene = false
 var standings_check_pending = false
+var is_dedicated_server := false
 
 # local player info
 var player_info = {"name": null, "color": "unassigned", "score": null} # RAJA MAKKE THIS WORK ILL GIVE YOU HEAD PLEAZZZZE
@@ -36,6 +38,13 @@ func _ready():
 	multiplayer.server_disconnected.connect(_on_server_closed)
 	multiplayer.connected_to_server.connect(_on_connection_established)
 	multiplayer.connection_failed.connect(_on_connection_disestablished)
+	if OS.get_cmdline_user_args().has("--dedicated-server"):
+		var error = start_dedicated_server()
+		if error != OK:
+			push_error("Could not start dedicated server: {error}".format({"error": error_string(error)}))
+			get_tree().quit(1)
+			return
+		call_deferred("_change_scene_deferred", CHARACTER_SELECT_SCENE)
 
 func debug(str):
 	if multiplayer.multiplayer_peer == null:
@@ -107,11 +116,27 @@ func start_game():
 				continue
 			client.info.color = available_colors.pick_random()
 	change_scene.rpc("res://levals/leval.tscn")
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_start_game():
+	if !multiplayer.is_server():
+		return
+	var client_id = multiplayer.get_remote_sender_id()
+	if !clients.has(client_id):
+		return
+	if !can_start_game():
+		start_game_rejected.rpc_id(client_id)
+		return
+	start_game()
+
+@rpc("authority", "call_remote", "reliable")
+func start_game_rejected():
+	connection_error.emit("At least two players must be connected before the game can start.")
 	
 func join_game(addr = ""):
 	addr = addr.strip_edges()
 	if addr.is_empty():
-		connection_error.emit("Enter the host's public IP or hostname to join over the Internet.")
+		connection_error.emit("Enter the server's public IP or hostname to join over the Internet.")
 		return ERR_INVALID_PARAMETER
 	var peer = ENetMultiplayerPeer.new()
 	var error = peer.create_client(addr, PORT)
@@ -120,18 +145,38 @@ func join_game(addr = ""):
 		return error
 	multiplayer.multiplayer_peer = peer
 
-func create_game():
+func _start_server_peer() -> Error:
+	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+		return ERR_ALREADY_IN_USE
 	var peer = ENetMultiplayerPeer.new()
 	var error = peer.create_server(PORT, MAX_CONNECTIONS)
-	if error:
-		connection_error.emit("Could not host game: {error}".format({"error": error_string(error)}))
+	if error != OK:
 		return error
 	multiplayer.multiplayer_peer = peer
+	return OK
+
+func create_game() -> Error:
+	var error = _start_server_peer()
+	if error != OK:
+		connection_error.emit("Could not host game: {error}".format({"error": error_string(error)}))
+		return error
 
 	# pid 1 is server host by default
+	is_dedicated_server = false
 	var client = get_or_create_client(1)
 	client.info = player_info
 	player_connected.emit(1, player_info)
+	return OK
+
+func start_dedicated_server() -> Error:
+	var error = _start_server_peer()
+	if error != OK:
+		return error
+	is_dedicated_server = true
+	clients.clear()
+	scene_loaded_peers.clear()
+	players_spawned_for_scene = false
+	print("Dedicated server listening on UDP port {port}".format({"port": PORT}))
 	return OK
 
 func get_lan_addresses() -> PackedStringArray:
@@ -208,6 +253,7 @@ func kill_player(id: int):
 	
 func disconnect_peer():
 	multiplayer.multiplayer_peer = null
+	is_dedicated_server = false
 
 func spawn_player(id: int):
 	if !multiplayer.is_server(): return
@@ -302,9 +348,18 @@ func force_update_client(client_id: int, info):
 @rpc("any_peer", "call_remote", "reliable")
 func request_update_client():
 	if !multiplayer.is_server():
-		var target_client_id = multiplayer.get_remote_sender_id()
-		for client_id in clients:
-			var client = clients[client_id]
+		return
+	var target_client_id = multiplayer.get_remote_sender_id()
+	if !clients.has(target_client_id):
+		return
+	_send_client_list(target_client_id)
+
+func _send_client_list(target_client_id: int, excluded_client_id: int = -1):
+	for client_id in clients:
+		if client_id == excluded_client_id:
+			continue
+		var client = get_client(client_id)
+		if client && client.has("info"):
 			force_update_client.rpc_id(target_client_id, client_id, client.info)
 
 @rpc("any_peer", "call_local", "reliable")
@@ -354,7 +409,7 @@ func _try_spawn_players():
 	for client_id in clients:
 		spawn_player(client_id)
 
-# called on every other player when a player connects
+# Exchanges player registration through the server.
 @rpc("any_peer", "reliable")
 func _register_player(info):
 	var client_id = multiplayer.get_remote_sender_id()
@@ -368,15 +423,21 @@ func _register_player(info):
 		client.info.color = "unassigned"
 	if multiplayer.is_server():
 		force_update_client.rpc(client_id, client.info)
+		_send_client_list(client_id, client_id)
 	player_connected.emit(client_id, client.info)
 	player_color_assigned.emit(client_id, client.info.color)
 
-# when a new player connects:
-# 	- called on the newly connecting players machine once for each other player (including server, id 1)
-# 	- called once on existing players
+# The server configures each joining peer and sends host info for player-hosted games.
 func _on_player_connected(id: int):
-	# update that player on our personal info
-	_register_player.rpc_id(id, player_info)
+	if !multiplayer.is_server():
+		return
+	set_dedicated_server_mode.rpc_id(id, is_dedicated_server)
+	if !is_dedicated_server:
+		_register_player.rpc_id(id, player_info)
+
+@rpc("authority", "call_remote", "reliable")
+func set_dedicated_server_mode(enabled: bool):
+	is_dedicated_server = enabled
 	
 # called on all other peers
 func _on_player_disconnected(id: int):
@@ -390,6 +451,7 @@ func _on_player_disconnected(id: int):
 func _on_server_closed():
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 	multiplayer.multiplayer_peer = null
+	is_dedicated_server = false
 	clients.clear()
 	server_closed.emit()
 
@@ -404,4 +466,5 @@ func _on_connection_established():
 # client-side, disconnect from server
 func _on_connection_disestablished():
 	multiplayer.multiplayer_peer = null
-	connection_error.emit("Could not connect. Check the host address, UDP {port} port forwarding, and firewall. Port forwarding may not work behind CGNAT.".format({"port": PORT}))
+	is_dedicated_server = false
+	connection_error.emit("Could not connect. Check the server address, UDP {port} access, and firewall.".format({"port": PORT}))
