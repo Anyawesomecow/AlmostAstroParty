@@ -111,7 +111,7 @@ func start_game():
 func join_game(addr = ""):
 	addr = addr.strip_edges()
 	if addr.is_empty():
-		connection_error.emit("Enter the host's LAN IP address to join.")
+		connection_error.emit("Enter the host's public IP or hostname to join over the Internet.")
 		return ERR_INVALID_PARAMETER
 	var peer = ENetMultiplayerPeer.new()
 	var error = peer.create_client(addr, PORT)
@@ -404,4 +404,4 @@ func _on_connection_established():
 # client-side, disconnect from server
 func _on_connection_disestablished():
 	multiplayer.multiplayer_peer = null
-	connection_error.emit("Could not connect. Check the host LAN IP, same Wi-Fi, and the host firewall (UDP port {port}).".format({"port": PORT}))
+	connection_error.emit("Could not connect. Check the host address, UDP {port} port forwarding, and firewall. Port forwarding may not work behind CGNAT.".format({"port": PORT}))

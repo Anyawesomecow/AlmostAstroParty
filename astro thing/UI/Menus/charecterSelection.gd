@@ -29,9 +29,11 @@ func _ready():
 	if multiplayer.is_server():
 		var addresses = Lobby.get_lan_addresses()
 		if addresses.is_empty():
-			lan_address.text = "No LAN IPv4 address found."
+			lan_address.text = "No LAN IPv4 found. Forward UDP port {port} to this device and allow it through the firewall. Remote players need your public IP.".format({
+				"port": Lobby.PORT
+			})
 		else:
-			lan_address.text = "Join from another device using one of these IPs:\n{addresses}\nAllow UDP port {port} through the host firewall.".format({
+			lan_address.text = "Router destination (host LAN IP):\n{addresses}\nForward UDP port {port} to this device and allow it through the firewall. Remote players enter your public IP (search \"what is my IP\"). Port forwarding may not work behind CGNAT.".format({
 				"addresses": ", ".join(addresses),
 				"port": Lobby.PORT
 			})
