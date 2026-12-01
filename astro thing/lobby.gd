@@ -28,6 +28,7 @@ signal player_connected(id: int, info: Dictionary)
 signal player_disconnected(id: int)
 signal player_color_assigned(id: int, color: String)
 signal server_closed()
+signal connection_error(message: String)
 
 func _ready():
 	multiplayer.peer_connected.connect(_on_player_connected)
@@ -108,22 +109,56 @@ func start_game():
 	change_scene.rpc("res://levals/leval.tscn")
 	
 func join_game(addr = ""):
-	if addr.is_empty(): addr = "localhost"
+	addr = addr.strip_edges()
+	if addr.is_empty():
+		connection_error.emit("Enter the host's LAN IP address to join.")
+		return ERR_INVALID_PARAMETER
 	var peer = ENetMultiplayerPeer.new()
 	var error = peer.create_client(addr, PORT)
-	if error: return error
+	if error:
+		connection_error.emit("Could not start connection: {error}".format({"error": error_string(error)}))
+		return error
 	multiplayer.multiplayer_peer = peer
 
 func create_game():
 	var peer = ENetMultiplayerPeer.new()
 	var error = peer.create_server(PORT, MAX_CONNECTIONS)
-	if error: return error
+	if error:
+		connection_error.emit("Could not host game: {error}".format({"error": error_string(error)}))
+		return error
 	multiplayer.multiplayer_peer = peer
 
 	# pid 1 is server host by default
 	var client = get_or_create_client(1)
 	client.info = player_info
 	player_connected.emit(1, player_info)
+	return OK
+
+func get_lan_addresses() -> PackedStringArray:
+	var addresses: PackedStringArray = []
+	for address in IP.get_local_addresses():
+		if _is_lan_ipv4(address):
+			addresses.append(address)
+	return addresses
+
+func _is_lan_ipv4(address: String) -> bool:
+	var parts = address.split(".")
+	if parts.size() != 4:
+		return false
+	var octets: Array[int] = []
+	for part in parts:
+		if !part.is_valid_int():
+			return false
+		var octet = part.to_int()
+		if octet < 0 || octet > 255:
+			return false
+		octets.append(octet)
+
+	if octets[0] == 10 || octets[0] == 192 && octets[1] == 168:
+		return true
+	if octets[0] == 172 && octets[1] >= 16 && octets[1] <= 31:
+		return true
+	return octets[0] == 100 && octets[1] >= 64 && octets[1] <= 127
 
 @rpc("authority", "call_local", "reliable")
 func update_client_score(client_id: int, new_score: int):
@@ -369,3 +404,4 @@ func _on_connection_established():
 # client-side, disconnect from server
 func _on_connection_disestablished():
 	multiplayer.multiplayer_peer = null
+	connection_error.emit("Could not connect. Check the host LAN IP, same Wi-Fi, and the host firewall (UDP port {port}).".format({"port": PORT}))

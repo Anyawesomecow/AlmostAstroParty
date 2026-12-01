@@ -76,6 +76,7 @@ layout_mode = 2
 
 [node name="ip" type="LineEdit" parent="VBoxContainer/PanelContainer/MarginContainer/VBoxContainer"]
 layout_mode = 2
+placeholder_text = "Host LAN IP (e.g. 192.168.1.10)"
 
 [node name="Start" type="Button" parent="VBoxContainer/PanelContainer/MarginContainer/VBoxContainer"]
 layout_mode = 2
@@ -92,6 +93,10 @@ focus_next = NodePath("../settings")
 focus_previous = NodePath("../host")
 theme = SubResource("Theme_75vn1")
 text = "Join Game"
+
+[node name="connection_status" type="Label" parent="VBoxContainer/PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+autowrap_mode = 3
 
 [node name="settings" type="Button" parent="VBoxContainer/PanelContainer/MarginContainer/VBoxContainer"]
 layout_mode = 2
